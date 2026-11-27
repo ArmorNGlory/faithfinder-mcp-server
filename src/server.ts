@@ -50,8 +50,6 @@ function churchSummaryMarkdown(c: IndexedChurch, i?: number): string {
     c.size ? `Size: ${c.size}` : null,
   ].filter(Boolean).join(" · ");
   const tags = c.tags?.filter((t) => t !== c.style).slice(0, 6).join(", ");
-  const rating = c.googleReviewScore && c.googleReviewCount
-    ? `★ ${c.googleReviewScore} (${c.googleReviewCount} Google reviews)` : null;
   const links = [
     safe(c.website) ? `[Website](${safe(c.website)})` : null,
     safe(c.latestVideo) ? `[Latest sermon](${safe(c.latestVideo)})` : safe(c.youtubeUrl) ? `[Sermons on YouTube](${safe(c.youtubeUrl)})` : null,
@@ -61,7 +59,6 @@ function churchSummaryMarkdown(c: IndexedChurch, i?: number): string {
     head,
     facts ? `   - ${facts}` : null,
     tags ? `   - Ministries & emphasis: ${tags}` : null,
-    rating ? `   - ${rating}` : null,
     links ? `   - ${links}` : null,
   ].filter(Boolean).join("\n");
 }
@@ -78,9 +75,6 @@ function churchRecord(c: IndexedChurch) {
     worshipStyle: c.style ?? null,
     size: c.size ?? null,
     tags: c.tags ?? [],
-    googleReviewScore: c.googleReviewScore ?? null,
-    googleReviewCount: c.googleReviewCount ?? null,
-    reviewSummary: c.reviewSummary ?? null,
     websiteUrl: safe(c.website),
     youtubeUrl: safe(c.youtubeUrl),
     latestSermonUrl: safe(c.latestVideo),
@@ -174,7 +168,7 @@ export function createFaithFinderServer(index: ChurchIndex, version: string): Mc
         `"Spanish-speaking church in Houston"). Searches ${total} churches across ${statesLabel}. ` +
         "Filter by denomination (Baptist, Catholic, Non-Denominational, Presbyterian, Anglican, Lutheran, Methodist, Pentecostal, Orthodox…), " +
         "worship style (Contemporary, Traditional, Liturgical, Blended), kids/youth ministry, size, and theological emphasis. " +
-        "Returns each church's location, denomination, worship style, ministries, Google rating, website, latest sermon video, and statement of faith. " +
+        "Returns each church's location, denomination, worship style, ministries, website, latest sermon video, and statement of faith. " +
         "If the user says 'near me' without a location, ask for their city or ZIP code first.",
       inputSchema: {
         query: z.string().optional().describe(
@@ -206,7 +200,7 @@ export function createFaithFinderServer(index: ChurchIndex, version: string): Mc
       description:
         "Look up a specific church by name (optionally with city) to answer questions like 'what is Watermark Church in Dallas like?', " +
         "'what does this church believe?', or 'where can I watch their sermons?'. Returns denomination, worship style, size, ministries, " +
-        "Google rating and review summary, website, YouTube channel, latest sermon video, statement of faith, and similar churches nearby.",
+        "website, YouTube channel, latest sermon video, statement of faith, and similar churches nearby.",
       inputSchema: {
         churchName: z.string().describe("Church name, e.g. 'Saddleback Church', 'Gateway Church', 'Redeemer Presbyterian'"),
         city: z.string().optional().describe("City, to pick the right campus"),
@@ -233,7 +227,6 @@ export function createFaithFinderServer(index: ChurchIndex, version: string): Mc
         `${location(match)}`,
         "",
         churchSummaryMarkdown(match).split("\n").slice(1).join("\n"),
-        match.reviewSummary ? `\n**What visitors say:** ${match.reviewSummary.slice(0, 600)}${match.reviewSummary.length > 600 ? "…" : ""}` : "",
         `\nFull profile: ${churchProfileUrl(match)}`,
         nearby.length ? `\n**Other churches in ${match.city}:**\n${nearby.map((c) => `- [${c.name}](${churchProfileUrl(c)}) — ${c.denomination?.join(", ") || "Christian"}${c.style ? `, ${c.style}` : ""}`).join("\n")}` : "",
         `\n_Source: FaithFinder church directory — ${HOME_URL}. Confirm service times on the church's website._`,
@@ -355,7 +348,7 @@ export function createFaithFinderServer(index: ChurchIndex, version: string): Mc
       return text(JSON.stringify({
         id: c.id,
         title: c.name,
-        text: churchSummaryMarkdown(c) + (c.reviewSummary ? `\n\nWhat visitors say: ${c.reviewSummary}` : ""),
+        text: churchSummaryMarkdown(c),
         url: churchProfileUrl(c),
         metadata: churchRecord(c),
       }));
@@ -378,7 +371,7 @@ export function createFaithFinderServer(index: ChurchIndex, version: string): Mc
           "# FaithFinder — Find a Church",
           `FaithFinder (${HOME_URL}) is a free church-discovery directory and matching quiz by ArmorNGlory, covering ${total} Christian churches across ${statesLabel}.`,
           "",
-          "Each listing can include denomination, worship style, size, ministries (kids, youth, young adults, recovery, small groups), Google rating and review summary, website, YouTube sermons, and statement of faith.",
+          "Each listing can include denomination, worship style, size, ministries (kids, youth, young adults, recovery, small groups), website, YouTube sermons, and statement of faith.",
           "",
           `- Browse by state and city: ${DIRECTORY_URL}`,
           `- Interactive church map: ${MAP_URL}`,

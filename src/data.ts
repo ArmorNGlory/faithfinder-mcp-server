@@ -25,9 +25,6 @@ export interface Church {
   style?: string;
   size?: string;
   tags?: string[];
-  googleReviewScore?: number;
-  googleReviewCount?: number;
-  reviewSummary?: string;
 }
 
 /** A church record enriched with normalized fields used for search. */
@@ -122,13 +119,15 @@ export function cleanName(name: string): string {
 
 function computeQuality(c: Church): number {
   let q = 0;
-  if (c.googleReviewScore && c.googleReviewCount) {
-    q += c.googleReviewScore * Math.log10(c.googleReviewCount + 1) * 2;
-  }
   if (c.website) q += 2;
-  if (c.youtubeUrl || c.latestVideo) q += 2;
+  if (c.youtubeUrl) q += 2;
+  if (c.latestVideo) q += 1;
   if (c.statementOfFaith) q += 1.5;
-  if (c.tags?.length) q += Math.min(c.tags.length, 6) * 0.25;
+  if (c.tags?.length) q += Math.min(c.tags.length, 10) * 0.35;
+  if (c.zipCodes?.length && c.zipCodes.length > 1) q += Math.log2(c.zipCodes.length) * 1.5;
+  const sz = (c.size || "").toLowerCase();
+  if (sz.includes("mega")) q += 2;
+  else if (sz.includes("large")) q += 1;
   return Math.round(q * 100) / 100;
 }
 

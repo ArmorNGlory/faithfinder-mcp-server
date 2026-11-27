@@ -56,6 +56,7 @@ const STYLE_SYNONYMS: Record<string, string[]> = {
   traditional: ["traditional", "hymns", "hymn", "choir", "organ"],
   liturgical: ["liturgical", "liturgy", "high church", "eucharist", "mass"],
   expository: ["expository", "verse-by-verse", "bible teaching", "bible-teaching", "verse"],
+  reformed: ["reformed", "presbyterian", "pca", "calvinist", "confessional", "crc", "rca"],
   "young adults": ["young adults", "young adult", "college", "20s", "singles"],
   spanish: ["spanish", "hispanic", "latino", "espanol", "español"],
   korean: ["korean"],
@@ -282,7 +283,7 @@ export class ChurchIndex {
     if (filters.theology) {
       const t = filters.theology.toLowerCase();
       narrow(`theology "${filters.theology}"`, (c) =>
-        [c.statementOfFaith, ...(c.tags || []), ...(c.denomination || []), c.reviewSummary]
+        [c.statementOfFaith, ...(c.tags || []), ...(c.denomination || [])]
           .some((f) => f?.toLowerCase().includes(t)));
     }
 
@@ -301,7 +302,6 @@ export class ChurchIndex {
         const denoms = (c.denomination || []).join(" ").toLowerCase();
         const tags = (c.tags || []).join(" ").toLowerCase();
         const style = `${c.style || ""} ${c.size || ""}`.toLowerCase();
-        const review = (c.reviewSummary || "").toLowerCase();
         for (const group of expanded) {
           let best = 0;
           for (const term of group) {
@@ -309,7 +309,6 @@ export class ChurchIndex {
             if (denoms.includes(term)) best = Math.max(best, 12);
             if (tags.includes(term)) best = Math.max(best, 9);
             if (style.includes(term)) best = Math.max(best, 7);
-            if (review.includes(term)) best = Math.max(best, 2);
           }
           score += best;
         }
@@ -342,8 +341,8 @@ export class ChurchIndex {
         : [];
       notes.push(
         extras.length
-          ? `No churches right in this area are tagged "${label}"; showing well-reviewed local churches plus the closest "${label}" matches elsewhere in ${US_STATES[st!]}.`
-          : `No churches in this area are tagged "${label}" yet; showing other well-reviewed churches nearby.`
+          ? `No churches right in this area are tagged "${label}"; showing local churches plus the closest "${label}" matches elsewhere in ${US_STATES[st!]}.`
+          : `No churches in this area are tagged "${label}" yet; showing other churches nearby.`
       );
     }
 

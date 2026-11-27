@@ -153,10 +153,9 @@ function quizCta(city) {
 
 function churchCard(c) {
   const tags = (c.tags || []).filter((t) => t !== c.style).slice(0, 5);
-  const rating = c.googleReviewScore && c.googleReviewCount ? `<p class="rating">★ ${c.googleReviewScore} · ${plural(c.googleReviewCount, "Google review")}</p>` : "";
   return `<li class="card"><h3><a href="${churchPath(c)}">${esc(c.name)}</a></h3>
 <p class="meta">${esc([c.denomination?.join(", ") || "Christian", c.style && `${c.style} worship`, c.size].filter(Boolean).join(" · "))}</p>
-${rating}${tags.length ? `<ul class="tags">${tags.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}</li>`;
+${tags.length ? `<ul class="tags">${tags.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}</li>`;
 }
 
 // ---------------------------------------------------------------------------
@@ -184,7 +183,7 @@ for (const [code, cities] of tree) {
       const site = safe(c.website), yt = safe(c.youtubeUrl), latest = safe(c.latestVideo), sof = safe(c.statementOfFaith);
       const others = list.filter((o) => o.id !== c.id).slice(0, 6);
       const tagText = (c.tags || []).length ? ` Known for: ${(c.tags || []).slice(0, 5).join(", ")}.` : "";
-      const description = `${c.name} is a ${denoms}${c.style ? `, ${c.style.toLowerCase()}` : ""} church in ${city}, ${code}.${tagText} See beliefs, sermons, reviews, and similar churches nearby.`.slice(0, 300);
+      const description = `${c.name} is a ${denoms}${c.style ? `, ${c.style.toLowerCase()}` : ""} church in ${city}, ${code}.${tagText} See beliefs, sermons, ministries, and similar churches nearby.`.slice(0, 300);
 
       const body = `
 <dl class="facts">
@@ -193,11 +192,9 @@ for (const [code, cities] of tree) {
 ${c.style ? `<dt>Worship style</dt><dd>${esc(c.style)}</dd>` : ""}
 ${c.size ? `<dt>Size</dt><dd>${esc(c.size)}</dd>` : ""}
 ${(c.tags || []).length ? `<dt>Ministries &amp; emphasis</dt><dd>${esc(c.tags.join(", "))}</dd>` : ""}
-${c.googleReviewScore ? `<dt>Google rating</dt><dd>★ ${c.googleReviewScore}${c.googleReviewCount ? ` (${plural(c.googleReviewCount, "review")})` : ""}</dd>` : ""}
 ${hasKids(c) ? `<dt>Kids ministry</dt><dd>Yes</dd>` : ""}
 </dl>
 ${site || yt || latest || sof ? `<p class="links">${[site && `<a href="${esc(site)}" rel="nofollow noopener">Official website</a>`, latest && `<a href="${esc(latest)}" rel="nofollow noopener">Watch the latest sermon</a>`, !latest && yt && `<a href="${esc(yt)}" rel="nofollow noopener">Sermons on YouTube</a>`, sof && `<a href="${esc(sof)}" rel="nofollow noopener">Statement of faith / beliefs</a>`].filter(Boolean).join("")}</p>` : ""}
-${c.reviewSummary ? `<h2>What visitors say</h2><p>${esc(c.reviewSummary)}</p>` : ""}
 <h2>Is ${esc(c.name)} right for me?</h2>
 <p>${esc(c.name)} may be a good fit if you're looking for ${esc([c.style ? `${c.style.toLowerCase()} worship` : null, c.denomination?.length ? `a ${denoms} church` : null, hasKids(c) ? "a church with a kids ministry" : null].filter(Boolean).join(", ") || "a church community")} in ${esc(city)}. Every church feels different in person — plan to visit a Sunday service, and check the church's website for current service times.</p>
 ${quizCta(city)}

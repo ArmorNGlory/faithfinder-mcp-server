@@ -64,9 +64,6 @@ function restChurch(c: ReturnType<ChurchIndex["search"]>["results"][number]) {
     youtubeUrl: safe(c.youtubeUrl),
     latestVideoUrl: safe(c.latestVideo),
     statementOfFaithUrl: safe(c.statementOfFaith),
-    googleReviewScore: c.googleReviewScore ?? null,
-    googleReviewCount: c.googleReviewCount ?? null,
-    reviewSummary: c.reviewSummary ?? null,
     faithFinderProfileUrl: churchProfileUrl(c),
     cityHubUrl: cityDirectoryUrl(c.city, c.stateCode),
   };

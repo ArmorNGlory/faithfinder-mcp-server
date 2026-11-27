@@ -2,7 +2,7 @@
 
 [![npm version](https://img.shields.io/npm/v/faithfinder-mcp-server.svg)](https://www.npmjs.com/package/faithfinder-mcp-server)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
-[![Churches](https://img.shields.io/badge/US%20churches-22%2C600%2B-green.svg)](https://faithfinder.armornglory.com/us/)
+[![Churches](https://img.shields.io/badge/US%20churches-27%2C100%2B-green.svg)](https://faithfinder.armornglory.com/us/)
 [![Install in VS Code](https://img.shields.io/badge/VS_Code-Install-0098FF?logo=visualstudiocode&logoColor=white)](https://insiders.vscode.dev/redirect/mcp/install?name=faithfinder&config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22faithfinder-mcp-server%40latest%22%5D%7D)
 [![Install in Cursor](https://img.shields.io/badge/Cursor-Install-000000?logo=cursor&logoColor=white)](https://cursor.com/en/install-mcp?name=faithfinder&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsImZhaXRoZmluZGVyLW1jcC1zZXJ2ZXJAbGF0ZXN0Il19)
 
@@ -14,7 +14,7 @@
 - *"What is Watermark Community Church in Dallas like? Where can I watch their sermons?"*
 - *"I'm not sure what kind of church fits me. Can you help?"*
 
-It searches **22,600+ Christian churches across all 50 states + DC** by city, ZIP code, denomination, worship style, kids/youth ministry, size, and theology. Each result includes the church's website, latest sermon video, statement of faith, Google rating, and a link to its [FaithFinder profile](https://faithfinder.armornglory.com/us/).
+It searches **27,100+ Christian churches across all 50 states + DC** by city, ZIP code, denomination, worship style, kids/youth ministry, size, and theology. Each result includes the church's website, latest sermon video, statement of faith, ministries, and a link to its [FaithFinder profile](https://faithfinder.armornglory.com/us/).
 
 No API key, no account, and no network calls: the data ships with the package and is searched in memory.
 
@@ -72,7 +72,7 @@ Web and mobile chat apps connect to a **hosted HTTPS endpoint**, not to `npx`. D
 | Tool | When an assistant uses it |
 |------|---------------------------|
 | `find_churches` | "Find a church near…" requests. Accepts natural language (`"contemporary church with kids ministry in Plano TX"`) plus optional `city`, `state`, `zipCode`, `denomination`, `worshipStyle`, `hasKidsMinistry`, `churchSize`, `theology`, `limit`. Falls back to nearby ZIPs and says so when filters are relaxed. |
-| `get_church_details` | Questions about one church: beliefs, sermons, website, reviews, similar churches nearby. |
+| `get_church_details` | Questions about one church: beliefs, sermons, website, ministries, similar churches nearby. |
 | `church_match_quiz` | The person isn't sure what kind of church fits them. Returns 4 short questions, 4 church archetypes, and the free Soul Signature quiz link. |
 | `list_church_coverage` | Which states and cities are covered, with counts. |
 | `search` / `fetch` | ChatGPT connector / deep-research compatible search and fetch (OpenAI MCP spec). |
@@ -145,6 +145,11 @@ The FaithFinder web app copies `web-kit/` into `dist/` during its build (`script
 - Listings are for discovery. Service times and details can change, so please confirm with the church.
 
 ## Changelog
+
+**2.2.0**
+- Expanded directory from 22,693 to **27,117 US Christian churches** across **2,568 ZIP codes** in all 50 states + DC (+4,424 net-new churches).
+- Removed cached Google Places ratings and review snippets from the static public bundle for Google Maps Platform ToS § 3.2.3 compliance, cutting `data/churches.json` size by ~56% (37 MB → 16.5 MB) and updating ranking to use FaithFinder-native profile completeness signals.
+- Filtered out generic site-builder YouTube links (e.g. `youtube.com/user/Wix`), normalized `"New York City"` city labels during sync, and patched moderate `hono` / `@hono/node-server` transitive advisories.
 
 **2.1.1**
 - Synced all 36 live curated metro/regional church guides (with state-aware city disambiguation), `/styles/*` guides (`liturgical`, `young-adults`, `church-plant`), `/map/`, `/service-times/`, and canonical trailing-slash URLs across MCP tools, resources, and `build:web`.

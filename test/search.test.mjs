@@ -36,7 +36,7 @@ test("security pre-flight validator enforces HTTPS and domain/TLD blocklists", (
 });
 
 test("dataset integrity: all 50 states + DC covered, zero missing states/cities, zero unsafe URLs", () => {
-  assert.ok(index.size >= 22000, `Expected >= 22,000 churches, got ${index.size}`);
+  assert.ok(index.size >= 27000, `Expected >= 27,000 churches, got ${index.size}`);
   assert.equal(index.coverage().length, 51, "Expected 50 states + DC");
   assert.equal(churches.filter((c) => !c.stateCode).length, 0, "Expected 0 churches missing stateCode");
   assert.equal(churches.filter((c) => !c.cityKey).length, 0, "Expected 0 churches missing cityKey");
@@ -44,6 +44,16 @@ test("dataset integrity: all 50 states + DC covered, zero missing states/cities,
     churches.filter((c) => /local area|united states|new york city/i.test(c.city || "")).length,
     0,
     "Expected placeholder and split NYC labels to be normalized"
+  );
+  assert.equal(
+    churches.filter((c) => "googleReviewScore" in c || "googleReviewCount" in c || "reviewSummary" in c).length,
+    0,
+    "Expected 0 cached Google Places review fields in static public bundle (Maps ToS § 3.2.3)"
+  );
+  assert.equal(
+    churches.filter((c) => /youtube\.com\/(?:user\/|c\/|@)?(wix|squarespace|wordpress|weebly|godaddy|shopify)\/?$/i.test(c.youtubeUrl || "")).length,
+    0,
+    "Expected 0 generic site-builder YouTube URLs"
   );
 
   for (const c of churches) {
