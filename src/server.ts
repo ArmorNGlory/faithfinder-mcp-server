@@ -188,7 +188,7 @@ export function createFaithFinderServer(index: ChurchIndex, version: string): Mc
     },
     async (args) => {
       const outcome = index.search({ ...args, limit: args.limit ?? 5 });
-      console.error(`[FaithFinder MCP] find_churches -> ${outcome.results.length} results`, JSON.stringify(args));
+      console.error(`[FaithFinder MCP] find_churches -> ${outcome.results.length} results`);
       return text(formatSearch(outcome, index, args.query));
     }
   );
@@ -209,7 +209,7 @@ export function createFaithFinderServer(index: ChurchIndex, version: string): Mc
     },
     async ({ churchName, city }) => {
       const match = index.findByName(churchName, city);
-      console.error(`[FaithFinder MCP] get_church_details "${churchName}" (${city || "-"}) -> ${match ? match.id : "not found"}`);
+      console.error(`[FaithFinder MCP] get_church_details -> ${match ? "found" : "not_found"}`);
       if (!match) {
         const alt = index.search({ query: `${churchName} ${city || ""}`.trim(), city, limit: 3 });
         return text([

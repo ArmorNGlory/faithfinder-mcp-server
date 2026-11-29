@@ -112,13 +112,32 @@ async function main() {
 
     const url = new URL(req.url || "/", "http://internal");
     const path = url.pathname.replace(/\/+$/, "") || "/";
+    const forwardedProto = (req.headers["x-forwarded-proto"] as string | undefined)?.split(",")[0]?.trim();
+    const inferredBase = req.headers.host ? `${forwardedProto || "https"}://${req.headers.host}` : "";
+    const effectiveBase = publicBase || inferredBase;
 
     try {
+      if (req.method === "GET" && path === "/.well-known/openai-apps-challenge") {
+        const challenge = (process.env.OPENAI_APPS_CHALLENGE || "").trim();
+        if (!challenge) {
+          res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+          return void res.end("Not configured");
+        }
+        res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" });
+        return void res.end(challenge);
+      }
+
       if (path === "/mcp" || path === "/message") {
         if (req.method !== "POST") {
           // Stateless server: no standalone SSE stream / session deletion.
           res.writeHead(405, { Allow: "POST", "Content-Type": "application/json" });
           return void res.end(JSON.stringify({ jsonrpc: "2.0", error: { code: -32000, message: "Method not allowed. Use POST." }, id: null }));
+        }
+        // Normalize Accept header for MCP clients/scanners that send */* or application/json only.
+        if (!req.headers["accept"] || req.headers["accept"] === "*/*") {
+          req.headers["accept"] = "application/json, text/event-stream";
+        } else if (!req.headers["accept"].includes("text/event-stream")) {
+          req.headers["accept"] = `${req.headers["accept"]}, text/event-stream`;
         }
         // Fresh server + transport per request (stateless mode) — safe for concurrent clients.
         const server = createFaithFinderServer(index, VERSION);
@@ -149,7 +168,7 @@ async function main() {
           version: VERSION,
           websiteUrl: HOME_URL,
           repository: REPO_URL,
-          transport: { type: "streamable-http", url: `${publicBase}/mcp` },
+          transport: { type: "streamable-http", url: `${effectiveBase}/mcp` },
           tools: ["find_churches", "get_church_details", "church_match_quiz", "list_church_coverage", "search", "fetch"],
           authentication: { required: false },
         });
@@ -157,7 +176,7 @@ async function main() {
 
       if (path === "/openapi.json") {
         const spec = JSON.parse(readFileSync(join(projectRoot, "openai-action.json"), "utf-8"));
-        if (publicBase) spec.servers = [{ url: `${publicBase}/api`, description: "FaithFinder API" }];
+        if (effectiveBase) spec.servers = [{ url: `${effectiveBase}/api`, description: "FaithFinder API" }];
         return json(res, 200, spec);
       }
 
