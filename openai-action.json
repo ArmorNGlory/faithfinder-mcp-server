@@ -7,8 +7,8 @@
   },
   "servers": [
     {
-      "url": "https://YOUR-DEPLOYED-HOST/api",
-      "description": "FaithFinder MCP server (HTTP mode) — replace with your Cloud Run / Railway / Fly URL"
+      "url": "https://faithfinder-mcp-server.onrender.com/api",
+      "description": "FaithFinder MCP server (HTTP mode on Render)"
     }
   ],
   "paths": {

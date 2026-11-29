@@ -18,5 +18,11 @@
         "type": "stdio"
       }
     }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://faithfinder-mcp-server.onrender.com/mcp"
+    }
   ]
 }

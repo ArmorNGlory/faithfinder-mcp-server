@@ -31,6 +31,7 @@ import { ChurchIndex } from "./search.js";
 import { createFaithFinderServer, roundedCount } from "./server.js";
 import { HOME_URL, REPO_URL, churchProfileUrl, cityDirectoryUrl, quizUrl } from "./links.js";
 import { isSafeAndSecureUrl } from "./security.js";
+import { renderPrivacyPage, renderSupportPage, renderTermsPage } from "./legal.js";
 
 export { isSafeAndSecureUrl } from "./security.js";
 export { ChurchIndex } from "./search.js";
@@ -125,6 +126,17 @@ async function main() {
         }
         res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" });
         return void res.end(challenge);
+      }
+
+      if (req.method === "GET" && (path === "/support" || path === "/privacy" || path === "/terms")) {
+        const countLabel = roundedCount(index.size);
+        const html = path === "/support"
+          ? renderSupportPage(countLabel)
+          : path === "/privacy"
+            ? renderPrivacyPage(countLabel)
+            : renderTermsPage(countLabel);
+        res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=300" });
+        return void res.end(html);
       }
 
       if (path === "/mcp" || path === "/message") {
